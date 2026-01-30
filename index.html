@@ -27,11 +27,37 @@
             text-decoration: none; display: flex; flex-direction: column; height: 180px; overflow: hidden;
         }
         .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: var(--primary); }
+
+        /* 이미지 영역: 높이를 고정하고 내부 여백을 주어 이미지가 박스에 붙지 않게 합니다 */
+        .img-area { 
+            flex: 1; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 15px;      /* 이미지 주변 여백 */
+            background: #fff; 
+            height: 110px;      /* 이미지 영역 높이 고정 */
+            overflow: hidden;   /* 영역을 벗어나는 이미지 숨김 */
+        }
         
-        .img-area { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; background: #fff; }
-        .card-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        /* 이미지 자체: 박스 크기에 맞춰 비율을 유지하며 축소됩니다 */
+        .card-img { 
+            max-width: 100%;    /* 가로폭 제한 */
+            max-height: 100%;   /* 세로폭 제한 */
+            object-fit: contain; /* 비율 유지하며 박스 안에 맞춤 (제일 중요!) */
+            display: block;
+        }
         
-        .info-area { padding: 15px; background: #fdfdfd; border-top: 1px solid var(--border); }
+        /* 정보 영역: 이미지와 겹치지 않도록 고정된 위치를 보장합니다 */
+        .info-area { 
+            padding: 12px 15px; 
+            background: #fdfdfd; 
+            border-top: 1px solid var(--border); 
+            min-height: 70px;   /* 텍스트 영역 높이 확보 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
         .card-name { font-weight: 700; font-size: 1rem; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .card-tag { font-size: 0.75rem; color: var(--primary); font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: block; }
         
@@ -42,7 +68,7 @@
 
 <div class="container">
     <header>
-        <h1>BidMaster Cloud</h1>
+        <h1> 기관 주소록 </h1>
         <div id="status" class="sync-status">구글 시트 동기화 중...</div>
     </header>
 
@@ -128,3 +154,4 @@
 </body>
 
 </html>
+
