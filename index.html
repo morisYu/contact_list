@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> 사이트 목록 </title>
+    <title> 👩‍🏫 사이트 목록 </title>
     <style>
         :root {
             --bg: #f1f5f9; --card-bg: #ffffff; --primary: #2563eb;
@@ -51,8 +51,7 @@
         /* 🖼️ 모달 팝업창 */
         .modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); display: none; /* 기본 숨김 */
-            align-items: center; justify-content: center; z-index: 1000;
+            background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000;
             backdrop-filter: blur(4px);
         }
         .modal-content {
@@ -64,8 +63,8 @@
         .modal-close { cursor: pointer; font-size: 24px; color: var(--text-muted); border: none; background: none; }
         .modal-body { 
             font-size: 1rem; line-height: 1.6; color: var(--text-main); 
-            white-space: pre-wrap; /* 💡 줄바꿈 및 공백 그대로 유지 */
-            max-height: 400px; overflow-y: auto; background: #f8fafc; padding: 15px; border-radius: 8px;
+            white-space: pre-wrap; word-break: break-all;
+            max-height: 400px; overflow-y: auto; background: #f8fafc; padding: 20px; border-radius: 8px;
         }
 
         .loader { text-align: center; padding: 100px 0; font-weight: 600; color: var(--text-muted); grid-column: 1 / -1; }
@@ -75,19 +74,19 @@
 
 <div class="container">
     <header>
-        <h1> 각종 사이트 목록 </h1>
-        <div id="status" class="sync-status">데이터 동기화 중...</div>
+        <h1> ✅ 각종 사이트 목록 </h1>
+        <div id="status" class="sync-status">실시간 데이터 확인 중...</div>
     </header>
     <div class="filter-container" id="filterContainer"></div>
     <div id="siteGrid" class="grid">
-        <div class="loader">구글 시트 데이터를 불러오고 있습니다...</div>
+        <div class="loader">데이터를 동기화하고 있습니다...</div>
     </div>
 </div>
 
 <div id="memoModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <div class="modal-title" id="modalTitle"> memo </div>
+            <div class="modal-title" id="modalTitle">상세 메모</div>
             <button class="modal-close" onclick="closeModal()">×</button>
         </div>
         <div class="modal-body" id="modalBody"></div>
@@ -95,54 +94,79 @@
 </div>
 
 <script>
-    const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSY-p0zqwj85etxxMaDtv3LZXyj_1KiyioIpGemzZWaGYoogy6sbKIYiZCzWz4LeX45-N2779CMAY-j/pub?output=csv";
+    // ⚠️ 선배님의 구글 시트 주소 (뒤에 캐시 방지 파라미터가 자동으로 붙습니다)
+    const baseSheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSY-p0zqwj85etxxMaDtv3LZXyj_1KiyioIpGemzZWaGYoogy6sbKIYiZCzWz4LeX45-N2779CMAY-j/pub?output=csv";
 
     let siteData = [];
     let currentFilter = '전체';
 
-    // 정밀 CSV 파서 (줄바꿈 포함 따옴표 대응)
-    function parseCSV(text) {
-        const rows = [];
-        let curRow = [];
-        let curVal = "";
+    /**
+     * 💡 고도화된 CSV 파서: 
+     * 쌍따옴표 안에 있는 줄바꿈(\n)과 쉼표(,)를 정확히 구분합니다.
+     */
+    function parseCSV(csv) {
+        const result = [];
+        let row = [];
+        let col = "";
         let inQuotes = false;
-        for (let i = 0; i < text.length; i++) {
-            const char = text[i];
-            const next = text[i+1];
+
+        for (let i = 0; i < csv.length; i++) {
+            const char = csv[i];
+            const nextChar = csv[i + 1];
+
             if (inQuotes) {
-                if (char === '"' && next === '"') { curVal += '"'; i++; }
-                else if (char === '"') inQuotes = false;
-                else curVal += char;
+                if (char === '"' && nextChar === '"') {
+                    col += '"'; i++; // Escape 된 따옴표 처리
+                } else if (char === '"') {
+                    inQuotes = false;
+                } else {
+                    col += char; // 줄바꿈 포함 모든 문자 수용
+                }
             } else {
-                if (char === '"') inQuotes = true;
-                else if (char === ',') { curRow.push(curVal); curVal = ""; }
-                else if (char === '\r' || char === '\n') {
-                    if (curVal || curRow.length > 0) { curRow.push(curVal); rows.push(curRow); }
-                    curRow = []; curVal = "";
-                    if (char === '\r' && next === '\n') i++;
-                } else curVal += char;
+                if (char === '"') {
+                    inQuotes = true;
+                } else if (char === ',') {
+                    row.push(col); col = "";
+                } else if (char === '\n' || char === '\r') {
+                    if (char === '\r' && nextChar === '\n') i++;
+                    row.push(col);
+                    if (row.length > 1 || row[0] !== "") result.push(row);
+                    row = []; col = "";
+                } else {
+                    col += char;
+                }
             }
         }
-        if (curVal || curRow.length > 0) { curRow.push(curVal); rows.push(curRow); }
-        return rows;
+        if (col || row.length > 0) {
+            row.push(col);
+            result.push(row);
+        }
+        return result;
     }
 
     async function loadData() {
         try {
-            const response = await fetch(sheetUrl);
+            // 💡 타임스탬프 추가로 구글 서버 캐시 강제 새로고침
+            const timestampUrl = `${baseSheetUrl}&t=${new Date().getTime()}`;
+            const response = await fetch(timestampUrl);
             const csvText = await response.text();
+            
             const rows = parseCSV(csvText);
-            siteData = rows.slice(1).map(row => ({
-                group: row[0]?.trim() || '기본',
-                name: row[1]?.trim() || '미정',
-                url: row[2]?.trim() || '#',
-                imgUrl: row[3]?.trim() || '',
-                memo: row[4] || '' // 💡 메모 원본 데이터 유지
-            })).filter(item => item.name !== '미정');
-            document.getElementById('status').innerText = `✅ 동기화 완료 (${siteData.length} 사이트)`;
+            
+            // 데이터 매핑 (E열: 메모)
+            siteData = rows.slice(1).map(r => ({
+                group: r[0]?.trim() || '기본',
+                name: r[1]?.trim() || '',
+                url: r[2]?.trim() || '',
+                imgUrl: r[3]?.trim() || '',
+                memo: r[4] || '' // 줄바꿈 보존을 위해 trim() 미적용
+            })).filter(s => s.name && s.url);
+
+            document.getElementById('status').innerText = `✅ 실시간 동기화 완료 (${siteData.length} 개 사이트)`;
             render();
         } catch (e) {
-            document.getElementById('status').innerText = "❌ 데이터 로딩 실패";
+            console.error(e);
+            document.getElementById('status').innerText = "❌ 데이터 갱신 실패";
         }
     }
 
@@ -161,20 +185,16 @@
         filtered.forEach((site, index) => {
             const card = document.createElement('div');
             card.className = 'card';
-            
-            // 카드 바디 클릭 시 사이트 이동
             card.onclick = (e) => {
                 if (!e.target.closest('.memo-btn')) window.open(site.url, '_blank');
             };
 
-            const memoBtn = site.memo.trim() ? `<div class="memo-btn" onclick="openModal('${site.name}', ${index})" title="메모 보기">📝</div>` : '';
+            const memoBtn = site.memo.trim() ? `<div class="memo-btn" onclick="openModal(${index})" title="메모 확인">📝</div>` : '';
             const displayImg = site.imgUrl || `https://www.google.com/s2/favicons?domain=${new URL(site.url).hostname}&sz=128`;
 
             card.innerHTML = `
                 ${memoBtn}
-                <div class="img-area">
-                    <img src="${displayImg}" class="card-img" onerror="this.src='https://www.google.com/s2/favicons?domain=google.com&sz=128'">
-                </div>
+                <div class="img-area"><img src="${displayImg}" class="card-img" onerror="this.src='https://www.google.com/s2/favicons?domain=google.com&sz=128'"></div>
                 <div class="info-area">
                     <span class="card-tag">${site.group}</span>
                     <span class="card-name">${site.name}</span>
@@ -184,24 +204,18 @@
         });
     }
 
-    // 모달 제어 함수
-    function openModal(name, index) {
-        const memo = siteData[index].memo;
-        document.getElementById('modalTitle').innerText = name + " - 상세 메모";
-        document.getElementById('modalBody').textContent = memo; // 💡 .textContent로 기호 및 줄바꿈 보존
+    function openModal(index) {
+        const site = siteData[index];
+        document.getElementById('modalTitle').innerText = `[${site.name}] 상세 메모`;
+        // 💡 .textContent를 사용해야 특수기호가 깨지지 않고 그대로 출력됩니다.
+        document.getElementById('modalBody').textContent = site.memo;
         document.getElementById('memoModal').style.display = 'flex';
     }
 
-    function closeModal() {
-        document.getElementById('memoModal').style.display = 'none';
-    }
-
-    // 배경 클릭 시 닫기
-    window.onclick = function(event) {
-        if (event.target == document.getElementById('memoModal')) closeModal();
-    }
-
+    function closeModal() { document.getElementById('memoModal').style.display = 'none'; }
+    window.onclick = (e) => { if (e.target == document.getElementById('memoModal')) closeModal(); }
     function setFilter(g) { currentFilter = g; render(); }
+
     loadData();
 </script>
 </body>
