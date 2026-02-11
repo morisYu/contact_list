@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> 각종 기관 사이트 주소록 </title>
+    <title> 각종 사이트 목록 </title>
     <style>
         :root {
             --bg: #f8fafc; --card-bg: #ffffff; --primary: #2563eb;
@@ -12,55 +12,69 @@
         * { box-sizing: border-box; transition: all 0.2s ease; }
         body { font-family: 'Pretendard', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 20px; }
         .container { max-width: 1200px; margin: 0 auto; }
+        
         header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
         header h1 { font-size: 1.8rem; color: var(--primary); margin: 0; letter-spacing: -1px; }
-        
         .sync-status { font-size: 0.85rem; color: #059669; background: #ecfdf5; padding: 5px 12px; border-radius: 20px; font-weight: 600; }
 
         .filter-container { margin-bottom: 25px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
         .filter-btn { padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border); background: #fff; cursor: pointer; white-space: nowrap; font-size: 14px; }
-        .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 10px rgba(37,99,235,0.2); }
+        .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        
+        /* 카드 및 이미지 최적화 */
         .card { 
             background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
-            text-decoration: none; display: flex; flex-direction: column; height: 180px; overflow: hidden;
+            text-decoration: none; display: flex; flex-direction: column; height: 180px; overflow: visible; /* 툴팁 노출을 위해 visible */
+            position: relative;
         }
         .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: var(--primary); }
-
-        /* 이미지 영역: 높이를 고정하고 내부 여백을 주어 이미지가 박스에 붙지 않게 합니다 */
-        .img-area { 
-            flex: 1; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            padding: 15px;      /* 이미지 주변 여백 */
-            background: #fff; 
-            height: 110px;      /* 이미지 영역 높이 고정 */
-            overflow: hidden;   /* 영역을 벗어나는 이미지 숨김 */
-        }
         
-        /* 이미지 자체: 박스 크기에 맞춰 비율을 유지하며 축소됩니다 */
-        .card-img { 
-            max-width: 100%;    /* 가로폭 제한 */
-            max-height: 100%;   /* 세로폭 제한 */
-            object-fit: contain; /* 비율 유지하며 박스 안에 맞춤 (제일 중요!) */
-            display: block;
-        }
+        .img-area { flex: 1; display: flex; align-items: center; justify-content: center; padding: 15px; height: 110px; }
+        .card-img { max-width: 100%; max-height: 100%; object-fit: contain; }
         
-        /* 정보 영역: 이미지와 겹치지 않도록 고정된 위치를 보장합니다 */
-        .info-area { 
-            padding: 12px 15px; 
-            background: #fdfdfd; 
-            border-top: 1px solid var(--border); 
-            min-height: 70px;   /* 텍스트 영역 높이 확보 */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+        .info-area { padding: 12px 15px; background: #fdfdfd; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); min-height: 70px; }
         .card-name { font-weight: 700; font-size: 1rem; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .card-tag { font-size: 0.75rem; color: var(--primary); font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: block; }
-        
+
+        /* 💡 메모 툴팁 스타일 */
+        .tooltip {
+            position: absolute;
+            bottom: 105%; /* 카드 위쪽에 배치 */
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b; /* 다크 네이비 */
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            width: 200px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            z-index: 100;
+            line-height: 1.4;
+        }
+        /* 툴팁 화살표 */
+        .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1e293b transparent transparent transparent;
+        }
+        .card:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: 115%; /* 살짝 떠오르는 애니메이션 */
+        }
+
         .loader { text-align: center; padding: 50px; font-weight: bold; color: var(--text-muted); }
     </style>
 </head>
@@ -68,16 +82,15 @@
 
 <div class="container">
     <header>
-        <h1> 기관 주소록 </h1>
+        <h1>BidMaster Pro</h1>
         <div id="status" class="sync-status">구글 시트 동기화 중...</div>
     </header>
-
     <div class="filter-container" id="filterContainer"></div>
-    <div id="siteGrid" class="grid"><div class="loader">데이터를 불러오는 중입니다...</div></div>
+    <div id="siteGrid" class="grid"><div class="loader">데이터 로딩 중...</div></div>
 </div>
 
 <script>
-    // ⚠️ 선배님의 구글 시트 '웹에 게시' (CSV) 주소를 여기에 넣으세요
+    // ⚠️ 선배님의 구글 시트 '웹에 게시' (CSV) 주소
     const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSY-p0zqwj85etxxMaDtv3LZXyj_1KiyioIpGemzZWaGYoogy6sbKIYiZCzWz4LeX45-N2779CMAY-j/pub?output=csv";
 
     let siteData = [];
@@ -88,25 +101,23 @@
             const response = await fetch(sheetUrl);
             const csvText = await response.text();
             
-            // CSV Parsing
-            const rows = csvText.split('\n').map(row => row.split(','));
-            const headers = rows[0].map(h => h.trim());
-            
-            siteData = rows.slice(1).filter(row => row.length >= 3).map(row => {
-                return {
-                    group: row[0]?.trim() || '미분류',
-                    name: row[1]?.trim() || '이름 없음',
-                    url: row[2]?.trim() || '#',
-                    imgUrl: row[3]?.trim() || ''
-                };
+            // CSV Parsing (간단한 파서)
+            const rows = csvText.split('\n').filter(r => r.trim() !== '').map(row => {
+                return row.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(val => val.replace(/"/g, "")) || [];
             });
+            
+            siteData = rows.slice(1).map(row => ({
+                group: row[0]?.trim() || '미분류',
+                name: row[1]?.trim() || '이름 없음',
+                url: row[2]?.trim() || '#',
+                imgUrl: row[3]?.trim() || '',
+                memo: row[4]?.trim() || '' // 💡 5번째 열(E열) 메모 로드
+            }));
 
-            document.getElementById('status').innerText = `✅ 동기화 완료 (${siteData.length}개 기관)`;
+            document.getElementById('status').innerText = `✅ 동기화 완료 (${siteData.length}개)`;
             render();
         } catch (error) {
-            console.error(error);
             document.getElementById('status').innerText = "❌ 데이터 로드 실패";
-            document.getElementById('siteGrid').innerHTML = "<div class='loader'>구글 시트 주소를 확인해주세요.</div>";
         }
     }
 
@@ -133,7 +144,12 @@
             card.className = 'card';
             card.href = site.url;
             card.target = '_blank';
+            
+            // 💡 메모가 있을 때만 툴팁 태그를 생성합니다
+            const memoHtml = site.memo ? `<div class="tooltip">💡 ${site.memo}</div>` : '';
+
             card.innerHTML = `
+                ${memoHtml}
                 <div class="img-area">
                     <img src="${displayImg}" class="card-img" onerror="this.src='${getFav(site.url)}'">
                 </div>
@@ -147,11 +163,7 @@
     }
 
     function setFilter(g) { currentFilter = g; render(); }
-
-    // 시작 시 로드
     loadData();
 </script>
 </body>
-
 </html>
-
