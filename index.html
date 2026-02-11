@@ -9,115 +9,154 @@
             --bg: #f8fafc; --card-bg: #ffffff; --primary: #2563eb;
             --text-main: #1e293b; --text-muted: #64748b; --border: #e2e8f0; --radius: 12px;
         }
+
         * { box-sizing: border-box; transition: all 0.2s ease; }
-        body { font-family: 'Pretendard', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 20px; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 20px; line-height: 1.5; }
+        
         .container { max-width: 1200px; margin: 0 auto; }
         
-        header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
-        header h1 { font-size: 1.8rem; color: var(--primary); margin: 0; letter-spacing: -1px; }
-        .sync-status { font-size: 0.85rem; color: #059669; background: #ecfdf5; padding: 5px 12px; border-radius: 20px; font-weight: 600; }
+        /* Header */
+        header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        header h1 { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 0; letter-spacing: -1px; }
+        .sync-status { font-size: 0.85rem; color: #059669; background: #ecfdf5; padding: 6px 14px; border-radius: 20px; font-weight: 600; border: 1px solid #d1fae5; }
 
-        .filter-container { margin-bottom: 25px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
-        .filter-btn { padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border); background: #fff; cursor: pointer; white-space: nowrap; font-size: 14px; }
-        .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        /* Filter Tabs */
+        .filter-container { margin-bottom: 25px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; }
+        .filter-container::-webkit-scrollbar { height: 4px; }
+        .filter-btn { 
+            white-space: nowrap; padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border);
+            background: white; cursor: pointer; color: var(--text-muted); font-size: 14px; font-weight: 500;
+        }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); }
 
+        /* Grid System */
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
         
-        /* 카드 및 이미지 최적화 */
+        /* Card & Image Optimization */
         .card { 
             background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
-            text-decoration: none; display: flex; flex-direction: column; height: 180px; overflow: visible; /* 툴팁 노출을 위해 visible */
-            position: relative;
+            text-decoration: none; display: flex; flex-direction: column; height: 200px; 
+            position: relative; overflow: visible; /* Tooltip visibility */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 12px 20px rgba(0,0,0,0.08); border-color: var(--primary); }
         
-        .img-area { flex: 1; display: flex; align-items: center; justify-content: center; padding: 15px; height: 110px; }
-        .card-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .img-area { 
+            flex: 1; display: flex; align-items: center; justify-content: center; 
+            padding: 20px; background: #fff; border-radius: var(--radius) var(--radius) 0 0;
+            height: 120px; overflow: hidden;
+        }
+        .card-img { 
+            max-width: 100%; max-height: 100%; 
+            object-fit: contain; /* 💡 이미지가 크더라도 잘리지 않고 박스 안에 맞춤 */
+            display: block;
+        }
         
-        .info-area { padding: 12px 15px; background: #fdfdfd; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); min-height: 70px; }
-        .card-name { font-weight: 700; font-size: 1rem; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .card-tag { font-size: 0.75rem; color: var(--primary); font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: block; }
+        .info-area { 
+            padding: 15px; background: #fdfdfd; border-top: 1px solid var(--border); 
+            border-radius: 0 0 var(--radius) var(--radius); height: 80px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .card-tag { font-size: 0.75rem; color: var(--primary); font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
+        .card-name { font-size: 1rem; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        /* 💡 메모 툴팁 스타일 */
+        /* 💡 스마트 메모 툴팁 */
         .tooltip {
-            position: absolute;
-            bottom: 105%; /* 카드 위쪽에 배치 */
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b; /* 다크 네이비 */
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            width: 200px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            z-index: 100;
-            line-height: 1.4;
+            position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: #fff; padding: 12px 16px; border-radius: 8px;
+            font-size: 0.85rem; width: 220px; text-align: left; box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+            opacity: 0; visibility: hidden; z-index: 100; line-height: 1.5; pointer-events: none;
+            word-break: break-all; white-space: pre-wrap; /* 시트 내 줄바꿈 반영 */
         }
-        /* 툴팁 화살표 */
         .tooltip::after {
-            content: "";
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            margin-left: -5px;
-            border-width: 5px;
-            border-style: solid;
-            border-color: #1e293b transparent transparent transparent;
+            content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px;
+            border-width: 6px; border-style: solid; border-color: #1e293b transparent transparent transparent;
         }
-        .card:hover .tooltip {
-            opacity: 1;
-            visibility: visible;
-            bottom: 115%; /* 살짝 떠오르는 애니메이션 */
-        }
+        .card:hover .tooltip { opacity: 1; visibility: visible; bottom: 120%; }
 
-        .loader { text-align: center; padding: 50px; font-weight: bold; color: var(--text-muted); }
+        .loader { text-align: center; padding: 100px 0; font-weight: 600; color: var(--text-muted); grid-column: 1 / -1; }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .card { height: 180px; }
+            .tooltip { width: 160px; font-size: 0.75rem; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <header>
-        <h1>BidMaster Pro</h1>
+        <h1> 사이트 목록 </h1>
         <div id="status" class="sync-status">구글 시트 동기화 중...</div>
     </header>
     <div class="filter-container" id="filterContainer"></div>
-    <div id="siteGrid" class="grid"><div class="loader">데이터 로딩 중...</div></div>
+    <div id="siteGrid" class="grid">
+        <div class="loader">데이터를 불러오는 중입니다...</div>
+    </div>
 </div>
 
 <script>
-    // ⚠️ 선배님의 구글 시트 '웹에 게시' (CSV) 주소
+    // ⚠️ 선배님의 구글 시트 '웹에 게시' (CSV) 주소를 여기에 입력하세요
     const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSY-p0zqwj85etxxMaDtv3LZXyj_1KiyioIpGemzZWaGYoogy6sbKIYiZCzWz4LeX45-N2779CMAY-j/pub?output=csv";
 
     let siteData = [];
     let currentFilter = '전체';
 
+    // 💡 정밀 CSV 파서 (쉼표, 따옴표, 줄바꿈 완벽 대응)
+    function parseCSV(text) {
+        const rows = [];
+        let curRow = [];
+        let curVal = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            const next = text[i+1];
+
+            if (inQuotes) {
+                if (char === '"' && next === '"') { curVal += '"'; i++; }
+                else if (char === '"') { inQuotes = false; }
+                else { curVal += char; }
+            } else {
+                if (char === '"') { inQuotes = true; }
+                else if (char === ',') { curRow.push(curVal); curVal = ""; }
+                else if (char === '\r' || char === '\n') {
+                    if (curVal || curRow.length > 0) {
+                        curRow.push(curVal); rows.push(curRow);
+                    }
+                    curRow = []; curVal = "";
+                    if (char === '\r' && next === '\n') i++;
+                } else { curVal += char; }
+            }
+        }
+        if (curVal || curRow.length > 0) { curRow.push(curVal); rows.push(curRow); }
+        return rows;
+    }
+
     async function loadData() {
         try {
             const response = await fetch(sheetUrl);
+            if (!response.ok) throw new Error("네트워크 응답 에러");
             const csvText = await response.text();
             
-            // CSV Parsing (간단한 파서)
-            const rows = csvText.split('\n').filter(r => r.trim() !== '').map(row => {
-                return row.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(val => val.replace(/"/g, "")) || [];
-            });
-            
+            const rows = parseCSV(csvText);
+
+            // 첫 줄(헤더) 제외하고 데이터 매핑
             siteData = rows.slice(1).map(row => ({
-                group: row[0]?.trim() || '미분류',
+                group: row[0]?.trim() || '기본',
                 name: row[1]?.trim() || '이름 없음',
                 url: row[2]?.trim() || '#',
                 imgUrl: row[3]?.trim() || '',
-                memo: row[4]?.trim() || '' // 💡 5번째 열(E열) 메모 로드
-            }));
+                memo: row[4]?.trim() || ''
+            })).filter(item => item.name !== '이름 없음' && item.url !== '#');
 
-            document.getElementById('status').innerText = `✅ 동기화 완료 (${siteData.length}개)`;
+            document.getElementById('status').innerText = `✅ 동기화 완료 (${siteData.length}개 사이트)`;
             render();
         } catch (error) {
+            console.error(error);
             document.getElementById('status').innerText = "❌ 데이터 로드 실패";
+            document.getElementById('siteGrid').innerHTML = `<div class="loader">시트 연결을 확인해주세요.<br><small>${error.message}</small></div>`;
         }
     }
 
@@ -145,8 +184,9 @@
             card.href = site.url;
             card.target = '_blank';
             
-            // 💡 메모가 있을 때만 툴팁 태그를 생성합니다
-            const memoHtml = site.memo ? `<div class="tooltip">💡 ${site.memo}</div>` : '';
+            // 메모가 있는 경우만 툴팁 추가 (HTML 특수문자 안전하게 처리)
+            const safeMemo = site.memo.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            const memoHtml = site.memo ? `<div class="tooltip"><strong>💡 MEMO</strong><br>${safeMemo}</div>` : '';
 
             card.innerHTML = `
                 ${memoHtml}
